@@ -201,6 +201,13 @@ A Spring Boot project with 85 MB of dependencies from Maven Central, on nodes wi
   repository, so they need no extra space if both are on the same file system.
 - If all nodes are gone, so are the shared files. The next build downloads them again.
 
+## Works well with
+
+Optional, this plugin needs none of them:
+
+- [Docker Build](https://github.com/Borsty/jenkins-docker-build) puts the jar into an image, for simple Dockerfiles without Docker
+- [Docker Service](https://github.com/Borsty/jenkins-docker-service) starts databases and other services that integration tests need
+
 ## Good to know
 
 - The plugin does not guess from the log. It adds a small extension to the Maven call, which reports modules, plugins and
