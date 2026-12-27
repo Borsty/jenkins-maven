@@ -36,7 +36,7 @@ class MavenCommand {
             return new BourneShellScript("#!/bin/sh\nexec "
                     + all.stream().map(MavenCommand::quoteForShell).collect(Collectors.joining(" ")) + "\n");
         }
-        return new WindowsBatchScript("@echo off\r\ncall "
+        return new WindowsBatchScript("@echo off\r\n"
                 + all.stream().map(MavenCommand::quoteForBatch).collect(Collectors.joining(" ")) + "\r\n");
     }
 

@@ -237,11 +237,16 @@ public class MavenExecution extends StepExecution {
     /** A failure here must not hide the result of the build. */
     private void cleanUp() {
         try {
+            FilePath workspace = getContext().get(FilePath.class);
+            if (workspace == null) {
+                LOGGER.log(Level.WARNING, "The agent is gone, cannot delete {0}", directory);
+                return;
+            }
             if (process != null) {
-                process.cleanup(getContext().get(FilePath.class));
+                process.cleanup(workspace);
             }
             if (directory != null) {
-                workingDirectory().deleteRecursive();
+                workspace.child(directory).deleteRecursive();
             }
         } catch (IOException e) {
             LOGGER.log(Level.WARNING, "Cannot delete " + directory, e);
