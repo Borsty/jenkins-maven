@@ -54,8 +54,23 @@ echo "${build.artifactId} ${build.version}: ${build.tests.passed} tests passed"
 | `onTestFailure` | `failure` (default), or `unstable`: Maven also builds the other modules and the pipeline goes on |
 | `maven`, `jdk` | Names from *Manage Jenkins » Tools* |
 
-The step returns a map with `groupId`, `artifactId`, `version` (of the root project), `durationMillis` and `tests` with
-`total`, `passed`, `failed` and `skipped`. If the build fails, the step fails.
+### Return value
+
+`maven` returns a map:
+
+| Key | Type | | Example |
+|---|---|---|---|
+| `groupId` | String | Of the root project | `com.example` |
+| `artifactId` | String | Of the root project | `shop` |
+| `version` | String | Of the root project | `1.8.0` |
+| `tests.total` | Number | Tests of all modules that this call ran | `120` |
+| `tests.passed` | Number | | `117` |
+| `tests.failed` | Number | Failures and errors. Only above 0 with `onTestFailure: 'unstable'` | `1` |
+| `tests.skipped` | Number | | `2` |
+| `durationMillis` | Number | Duration of the Maven call | `48211` |
+
+`groupId`, `artifactId` and `version` are `null` if Maven read no project, as with `maven '--version'`. If the build
+fails, the step fails and returns nothing. `mavenEnv` returns the value of its block.
 
 ### Which Maven is used
 
