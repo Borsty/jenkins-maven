@@ -10,6 +10,7 @@ maven 'clean verify'
 - **Modules** with status, duration and test counts
 - **Test results** of Surefire and Failsafe are published, no `junit` step needed
 - **Settings** from the [Config File Provider](https://plugins.jenkins.io/config-file-provider/), with credentials
+- **Shares downloads** between the nodes, if you switch it on: less traffic, faster builds on fresh nodes
 - **Survives a restart** of Jenkins: Maven goes on, the step follows it again
 - Works with Maven 3 and 4, also with parallel builds (`-T`)
 
@@ -53,6 +54,7 @@ echo "${build.artifactId} ${build.version}: ${build.tests.passed} tests passed"
 | `properties` | Map of user properties (`-D`). Those that are `null`, such as an unset environment variable, are left out. |
 | `onTestFailure` | `failure` (default), or `unstable`: Maven also builds the other modules and the pipeline goes on |
 | `maven`, `jdk` | Names from *Manage Jenkins » Tools* |
+| `localRepository` | Directory instead of `~/.m2/repository`, relative to the current directory. With `'.m2'`, every workspace has its own. |
 
 ### Return value
 
@@ -105,7 +107,7 @@ mavenEnv {
 }
 ```
 
-`mavenEnv` takes `maven`, `jdk`, `settings` and `globalSettings`, like the `maven` step. A tool that calls the Maven
+`mavenEnv` takes `maven`, `jdk`, `settings`, `globalSettings` and `localRepository`, like the `maven` step. A tool that calls the Maven
 Wrapper of the project (`mvnw`) instead of `mvn` does not get the settings.
 
 For a bill of materials, no extra step is needed. This writes `target/bom.json` in the CycloneDX format:
@@ -127,6 +129,78 @@ unclassified:
 
 Then `maven 'clean verify'` is enough in every pipeline.
 
+## Share downloads between nodes
+
+A fresh node has an empty local repository, so its first build downloads everything. With sharing, Maven looks for a file
+in this order:
+
+1. the local repository, as always
+2. the shared files of the same node
+3. the other nodes
+4. the repository, such as Nexus or Maven Central
+
+It is off by default. Switch it on in *Manage Jenkins » System » Maven step*, or with Configuration as Code:
+
+```yaml
+unclassified:
+  mavenStep:
+    sharing:
+      port: 8317
+```
+
+| Option | Default | |
+|---|---|---|
+| `port` | `8317` | TCP port on which the nodes reach each other |
+| `keepDays` | `14` | Shared files that no build has used for this many days are removed |
+| `cleanLocalRepository` | `false` | Also remove these files from the local repository |
+| `trustNodes` | `false` | Also take POMs and checksums from other nodes, see [below](#trust-the-nodes) |
+
+It works in the `maven` step and inside of `mavenEnv`, but not for a plain `sh 'mvn …'`. The last lines of the Maven
+output tell what it did:
+
+```
+Shared artifacts: 139 from other nodes (80.7 MB), 0 from this node, 0 downloaded
+```
+
+*Manage Jenkins » Shared Maven artifacts* shows which nodes take part and how much they share.
+
+### Network
+
+- **Allow TCP port 8317 between the nodes**, and only between them, in firewalls and security groups. Jenkins itself does
+  not need it. The transfer is not encrypted. Requests need a token that Jenkins creates and gives to the nodes.
+- If the port is taken, such as by a second agent on the same machine, that agent uses any free port.
+- If others reach a node at another address, such as an agent in a container, set `MAVEN_SHARE_ADDRESS` in the
+  environment of the agent, to `host` or `host:port`.
+- If no other node answers, Maven downloads from the repository as usual.
+
+### Trust the nodes
+
+By default, Maven still asks the repository for the checksum of every file and for the POMs. So another node cannot slip
+in a different file. This saves most of the traffic, but not much time.
+
+With `trustNodes: true`, Maven does not ask the repository at all if another node has the file. That is much faster, but
+a manipulated build on one node can then influence the builds on all others. Leave it off if builds that you do not
+trust run on these nodes, such as pull requests from strangers.
+
+In both cases, a build can read the token on its node, and with it the shared files of all nodes. Do not share between
+nodes if some of their jobs must not see the artifacts of others.
+
+A Spring Boot project with 85 MB of dependencies from Maven Central, on nodes with an empty local repository:
+
+| | Default | `trustNodes` |
+|---|---|---|
+| First node | 14.5 to 16 s | 24 to 26 s |
+| Other nodes | 12 to 14 s | 3.6 to 3.7 s |
+
+### Limits
+
+- Linux nodes only, and never the built-in node.
+- Snapshots are not shared.
+- It does not work inside of `docker.inside`.
+- The shared files are in `caches/maven-share` in the root directory of the agent. They are hard links to the local
+  repository, so they need no extra space if both are on the same file system.
+- If all nodes are gone, so are the shared files. The next build downloads them again.
+
 ## Good to know
 
 - The plugin does not guess from the log. It adds a small extension to the Maven call, which reports modules, plugins and
@@ -137,7 +211,7 @@ Then `maven 'clean verify'` is enough in every pipeline.
 - If your project sets `maven.ext.class.path` in `.mvn/maven.config`, the one of the plugin replaces it. Extensions in
   `.mvn/extensions.xml` are not affected.
 - Aborting the build stops Maven.
-- Tested with Maven 3.9.16 and 4.0.0-rc-7 on Linux. Windows agents are supported but not tested yet.
+- Tested with Maven 3.9.16 and 4.0.0-rc-7 on Linux. Sharing was tested between three nodes in containers. Windows agents are supported but not tested yet.
 
 The [Pipeline Maven Integration](https://plugins.jenkins.io/pipeline-maven/) plugin takes another approach: it wraps `sh`
 steps in `withMaven` and has many more publishers, such as downstream triggers.
