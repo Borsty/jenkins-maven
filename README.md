@@ -68,6 +68,27 @@ The first one found:
 5. the only Maven in *Manage Jenkins » Tools*, if there is just one
 6. `mvn` on the `PATH` of the agent
 
+## Snyk and other tools that call Maven
+
+Some tools call `mvn` themselves, for example to read the dependencies. Inside of `mavenEnv`, they get the same Maven, JDK
+and settings as the `maven` step. With the [Snyk Security](https://plugins.jenkins.io/snyk-security-scanner/) plugin:
+
+```groovy
+maven 'clean verify'
+mavenEnv {
+  snykSecurity snykInstallation: 'snyk', snykTokenId: 'snyk', severity: 'high'
+}
+```
+
+`mavenEnv` takes `maven`, `jdk`, `settings` and `globalSettings`, like the `maven` step. If a project has a Maven Wrapper,
+Snyk uses that one and does not get the settings.
+
+For a bill of materials, no extra step is needed. This writes `target/bom.json` in the CycloneDX format:
+
+```groovy
+maven 'verify org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom'
+```
+
 ## Defaults for all jobs
 
 In *Manage Jenkins » System » Maven step*, or with Configuration as Code:

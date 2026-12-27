@@ -17,7 +17,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import jenkins.model.Jenkins;
 import org.jenkinsci.plugins.workflow.graph.FlowNode;
 import org.jenkinsci.plugins.workflow.steps.Step;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
@@ -167,22 +166,22 @@ public class MavenStep extends Step implements Serializable {
 
         @RequirePOST
         public ListBoxModel doFillMavenItems(@AncestorInPath Item item) {
-            return mayConfigure(item) ? Choices.mavenInstallations() : new ListBoxModel();
+            return Choices.mayConfigure(item) ? Choices.mavenInstallations() : new ListBoxModel();
         }
 
         @RequirePOST
         public ListBoxModel doFillJdkItems(@AncestorInPath Item item) {
-            return mayConfigure(item) ? Choices.jdks() : new ListBoxModel();
+            return Choices.mayConfigure(item) ? Choices.jdks() : new ListBoxModel();
         }
 
         @RequirePOST
         public ListBoxModel doFillSettingsItems(@AncestorInPath Item item, @AncestorInPath ItemGroup<?> group) {
-            return mayConfigure(item) ? Choices.settings(group) : new ListBoxModel();
+            return Choices.mayConfigure(item) ? Choices.settings(group) : new ListBoxModel();
         }
 
         @RequirePOST
         public ListBoxModel doFillGlobalSettingsItems(@AncestorInPath Item item, @AncestorInPath ItemGroup<?> group) {
-            return mayConfigure(item) ? Choices.globalSettings(group) : new ListBoxModel();
+            return Choices.mayConfigure(item) ? Choices.globalSettings(group) : new ListBoxModel();
         }
 
         @SuppressWarnings("lgtm[jenkins/no-permission-check]") // a constant list
@@ -192,10 +191,6 @@ public class MavenStep extends Step implements Serializable {
             items.add("Fail the build", TestFailurePolicy.FAILURE.getValue());
             items.add("Go on and mark the build as unstable", TestFailurePolicy.UNSTABLE.getValue());
             return items;
-        }
-
-        private static boolean mayConfigure(Item item) {
-            return item == null ? Jenkins.get().hasPermission(Jenkins.ADMINISTER) : item.hasPermission(Item.CONFIGURE);
         }
     }
 }

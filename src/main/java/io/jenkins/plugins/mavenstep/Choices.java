@@ -1,6 +1,7 @@
 package io.jenkins.plugins.mavenstep;
 
 import hudson.model.Descriptor;
+import hudson.model.Item;
 import hudson.model.ItemGroup;
 import hudson.model.JDK;
 import hudson.tasks.Maven.MavenInstallation;
@@ -14,6 +15,10 @@ import org.jenkinsci.plugins.configfiles.maven.MavenSettingsConfig.MavenSettings
 /** Items of the drop-down lists; the callers check permissions. */
 final class Choices {
     private Choices() {}
+
+    static boolean mayConfigure(Item item) {
+        return item == null ? Jenkins.get().hasPermission(Jenkins.ADMINISTER) : item.hasPermission(Item.CONFIGURE);
+    }
 
     static MavenInstallation[] installations() {
         return Jenkins.get()

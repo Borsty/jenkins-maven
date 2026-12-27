@@ -1,0 +1,15 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form">
+  <f:entry title="Maven" field="maven">
+    <f:select/>
+  </f:entry>
+  <f:entry title="Settings" field="settings">
+    <f:select/>
+  </f:entry>
+  <f:entry title="JDK" field="jdk">
+    <f:select/>
+  </f:entry>
+  <f:entry title="Global settings" field="globalSettings">
+    <f:select/>
+  </f:entry>
+</j:jelly>

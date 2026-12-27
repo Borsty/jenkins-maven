@@ -118,6 +118,20 @@ class MavenStepTest {
     }
 
     @Test
+    void otherToolsGetTheSameMaven() throws Exception {
+        String settings = "<settings><profiles><profile><id>p</id><properties><revision>from-settings</revision>"
+                + "</properties></profile></profiles><activeProfiles><activeProfile>p</activeProfile></activeProfiles></settings>";
+        GlobalConfigFiles.get().save(new MavenSettingsConfig("company", "Company", "", settings, true, List.of()));
+        WorkflowRun b = run(
+                Result.SUCCESS,
+                "mavenEnv(settings: 'company') { sh 'mvn -B validate -pl . \"-Dx=a b\"; command -v mvn > where' }\n"
+                        + "sh 'test ! -e \"$(cat where)\" && echo settings are gone'");
+        j.assertLogContains("from-settings", b);
+        j.assertLogContains("BUILD SUCCESS", b);
+        j.assertLogContains("settings are gone", b);
+    }
+
+    @Test
     void abortStopsMaven() throws Exception {
         job.setDefinition(new CpsFlowDefinition("node { maven 'clean test -Dsleep=60000' }", true));
         WorkflowRun build = job.scheduleBuild2(0).waitForStart();

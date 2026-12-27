@@ -145,14 +145,7 @@ public class MavenExecution extends StepExecution {
 
     private void launch(SettingsFiles settings, List<String> secrets) throws Exception {
         FilePath workspace = getContext().get(FilePath.class);
-        workspace.mkdirs(); // does not exist yet if nothing was checked out
-        FilePath temp = WorkspaceList.tempDir(workspace);
-        if (temp == null) {
-            throw new AbortException("No temporary directory next to the workspace " + workspace);
-        }
-        FilePath files = temp.child("maven-" + UUID.randomUUID());
-        files.mkdirs();
-        files.chmod(0700); // the settings contain passwords
+        FilePath files = createDirectory(workspace);
         directory = files.getRemote();
 
         TaskListener listener = getContext().get(TaskListener.class);
@@ -173,6 +166,19 @@ public class MavenExecution extends StepExecution {
         started = System.currentTimeMillis();
         process = task.launch(environment, workspace, launcher, listener);
         getContext().saveState();
+    }
+
+    /** For files that only this step uses. */
+    static FilePath createDirectory(FilePath workspace) throws IOException, InterruptedException {
+        workspace.mkdirs(); // does not exist yet if nothing was checked out
+        FilePath temp = WorkspaceList.tempDir(workspace);
+        if (temp == null) {
+            throw new AbortException("No temporary directory next to the workspace " + workspace);
+        }
+        FilePath files = temp.child("maven-" + UUID.randomUUID());
+        files.mkdirs();
+        files.chmod(0700); // the settings contain passwords
+        return files;
     }
 
     private int awaitExit() throws Exception {
