@@ -49,7 +49,10 @@ final class ShareTasks {
         private static final long serialVersionUID = 1L;
 
         private final String directory;
+
+        @SuppressWarnings("lgtm[jenkins/plaintext-storage]") // only sent to the node, never saved by Jenkins
         private final String token;
+
         private final int port;
         private final String controller;
 
@@ -120,7 +123,10 @@ final class ShareTasks {
         private static final long serialVersionUID = 1L;
 
         private final String directory;
+
+        @SuppressWarnings("lgtm[jenkins/plaintext-storage]") // only sent to the node, never saved by Jenkins
         private final String token;
+
         private final List<String> peers;
 
         WritePeers(String directory, String token, List<String> peers) {

@@ -28,7 +28,10 @@ class Peers {
     private final Path directory;
     private final Map<String, Set<Long>> known = new ConcurrentHashMap<>();
     private final Set<String> failed = ConcurrentHashMap.newKeySet();
+
+    @SuppressWarnings("lgtm[jenkins/plaintext-storage]") // only in the memory of Maven
     private String token = "";
+
     private boolean asked;
 
     Peers(Path directory) {
