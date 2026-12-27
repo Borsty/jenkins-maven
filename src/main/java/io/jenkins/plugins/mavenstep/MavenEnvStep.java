@@ -22,7 +22,7 @@ import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.interceptor.RequirePOST;
 
-/** {@code mavenEnv}: gives other tools that call Maven, such as Snyk, the same Maven and the same settings. */
+/** {@code mavenEnv}: gives other tools that call Maven the same Maven and the same settings. */
 public class MavenEnvStep extends Step implements Serializable {
     private static final long serialVersionUID = 1L;
 

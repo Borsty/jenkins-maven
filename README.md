@@ -83,20 +83,30 @@ The first one found:
 5. the only Maven in *Manage Jenkins » Tools*, if there is just one
 6. `mvn` on the `PATH` of the agent
 
-## Snyk and other tools that call Maven
+## Other tools that call Maven
 
-Some tools call `mvn` themselves, for example to read the dependencies. Inside of `mavenEnv`, they get the same Maven, JDK
-and settings as the `maven` step. With the [Snyk Security](https://plugins.jenkins.io/snyk-security-scanner/) plugin:
+Scripts and scanners sometimes call `mvn` themselves. Inside of `mavenEnv`, they get the same Maven, JDK and settings as
+the `maven` step. Some examples:
 
 ```groovy
-maven 'clean verify'
+// A script of the project that calls mvn
 mavenEnv {
-  snykSecurity snykInstallation: 'snyk', snykTokenId: 'snyk', severity: 'high'
+  sh './release-notes.sh'
+}
+
+// Output that the pipeline needs
+def jar = mavenEnv {
+  sh script: 'mvn -q -N help:evaluate -Dexpression=project.build.finalName -DforceStdout', returnStdout: true
+}
+
+// A scanner that reads the dependencies with Maven, here https://plugins.jenkins.io/snyk-security-scanner/
+mavenEnv {
+  snykSecurity snykInstallation: 'snyk', snykTokenId: 'snyk'
 }
 ```
 
-`mavenEnv` takes `maven`, `jdk`, `settings` and `globalSettings`, like the `maven` step. If a project has a Maven Wrapper,
-Snyk uses that one and does not get the settings.
+`mavenEnv` takes `maven`, `jdk`, `settings` and `globalSettings`, like the `maven` step. A tool that calls the Maven
+Wrapper of the project (`mvnw`) instead of `mvn` does not get the settings.
 
 For a bill of materials, no extra step is needed. This writes `target/bom.json` in the CycloneDX format:
 
