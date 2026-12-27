@@ -3,6 +3,7 @@ package io.jenkins.plugins.mavenstep;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 final class Text {
     private static final String MASK = "****";
@@ -17,6 +18,12 @@ final class Text {
             }
         }
         return masked;
+    }
+
+    static String size(long bytes) {
+        return bytes < 1_000_000_000
+                ? String.format(Locale.ROOT, "%.1f MB", bytes / 1e6)
+                : String.format(Locale.ROOT, "%.1f GB", bytes / 1e9);
     }
 
     /** The first lines that say something. */

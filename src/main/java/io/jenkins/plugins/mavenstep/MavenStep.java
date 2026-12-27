@@ -36,6 +36,7 @@ public class MavenStep extends Step implements Serializable {
     private String jdk;
     private String settings;
     private String globalSettings;
+    private String localRepository;
     private ArrayList<String> profiles = new ArrayList<>();
     private LinkedHashMap<String, String> properties = new LinkedHashMap<>();
     private TestFailurePolicy onTestFailure = TestFailurePolicy.FAILURE;
@@ -87,6 +88,16 @@ public class MavenStep extends Step implements Serializable {
     @DataBoundSetter
     public void setGlobalSettings(String globalSettings) {
         this.globalSettings = Util.fixEmptyAndTrim(globalSettings);
+    }
+
+    public String getLocalRepository() {
+        return localRepository;
+    }
+
+    /** Directory instead of {@code ~/.m2/repository}, relative to the current directory. */
+    @DataBoundSetter
+    public void setLocalRepository(String localRepository) {
+        this.localRepository = Util.fixEmptyAndTrim(localRepository);
     }
 
     public List<String> getProfiles() {

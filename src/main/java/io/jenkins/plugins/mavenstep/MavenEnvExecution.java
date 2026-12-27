@@ -47,7 +47,10 @@ class MavenEnvExecution extends GeneralNonBlockingStepExecution {
         MavenTool tool = MavenTool.prepare(maven, getContext());
         EnvVars environment = tool.getEnvironment();
         FilePath files = MavenExecution.createDirectory(getContext().get(FilePath.class));
-        List<String> options = settings.writeTo(files, environment, getContext().get(TaskListener.class));
+        List<String> options = new ArrayList<>(
+                settings.writeTo(files, environment, getContext().get(TaskListener.class)));
+        options.addAll(new MavenExtension().withSharing(getContext()).writeTo(files.child("extension")));
+        options.addAll(MavenExecution.localRepository(maven, getContext().get(FilePath.class)));
 
         Map<String, String> variables = changes(getContext().get(EnvVars.class), environment);
         boolean unix = getContext().get(Launcher.class).isUnix();

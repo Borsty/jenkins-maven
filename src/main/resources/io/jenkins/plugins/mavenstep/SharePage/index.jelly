@@ -1,0 +1,22 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout">
+  <l:layout title="${it.displayName}" type="one-column" permission="${app.ADMINISTER}">
+    <l:main-panel>
+      <l:app-bar title="${it.displayName}"/>
+      <j:set var="rows" value="${it.rows}"/>
+      <j:choose>
+        <j:when test="${rows.isEmpty()}"><p>No node takes part. Only Linux nodes that are online do, and never the built-in node.</p></j:when>
+        <j:otherwise>
+          <table class="jenkins-table">
+            <thead><tr><th>Node</th><th>Address</th><th>Shares</th><th>Sent since it is online</th></tr></thead>
+            <tbody>
+              <j:forEach var="r" items="${rows}">
+                <tr><td>${r.name}</td><td><code>${r.address}</code></td><td>${r.stored}</td><td>${r.sent}</td></tr>
+              </j:forEach>
+            </tbody>
+          </table>
+        </j:otherwise>
+      </j:choose>
+    </l:main-panel>
+  </l:layout>
+</j:jelly>

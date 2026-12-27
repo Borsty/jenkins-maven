@@ -12,4 +12,7 @@
   <f:entry title="Global settings" field="globalSettings">
     <f:select/>
   </f:entry>
+  <f:entry title="Local repository" field="localRepository">
+    <f:textbox placeholder="~/.m2/repository"/>
+  </f:entry>
 </j:jelly>

@@ -87,7 +87,7 @@
       <groupId>org.jenkins-ci.plugins.workflow</groupId>
       <artifactId>workflow-step-api</artifactId>
     </dependency>
-    <!-- Only for the event spy, which runs inside Maven -->
+    <!-- Only for the extensions, which run inside Maven -->
     <dependency>
       <groupId>javax.inject</groupId>
       <artifactId>javax.inject</artifactId>
@@ -140,6 +140,30 @@
       <groupId>org.apache.maven</groupId>
       <artifactId>maven-plugin-api</artifactId>
       <version>${maven.api.version}</version>
+      <scope>provided</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.resolver</groupId>
+      <artifactId>maven-resolver-api</artifactId>
+      <version>1.4.1</version>
+      <scope>provided</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.resolver</groupId>
+      <artifactId>maven-resolver-spi</artifactId>
+      <version>1.4.1</version>
       <scope>provided</scope>
       <exclusions>
         <exclusion>
@@ -233,6 +257,7 @@
             <configuration>
               <release>8</release>
               <includes>
+                <include>io/jenkins/plugins/mavenstep/sharing/*.java</include>
                 <include>io/jenkins/plugins/mavenstep/spy/*.java</include>
               </includes>
             </configuration>

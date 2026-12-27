@@ -30,6 +30,7 @@ public class MavenEnvStep extends Step implements Serializable {
     private String jdk;
     private String settings;
     private String globalSettings;
+    private String localRepository;
 
     @DataBoundConstructor
     public MavenEnvStep() {
@@ -72,6 +73,16 @@ public class MavenEnvStep extends Step implements Serializable {
         this.globalSettings = Util.fixEmptyAndTrim(globalSettings);
     }
 
+    public String getLocalRepository() {
+        return localRepository;
+    }
+
+    /** Directory instead of {@code ~/.m2/repository}, relative to the current directory. */
+    @DataBoundSetter
+    public void setLocalRepository(String localRepository) {
+        this.localRepository = Util.fixEmptyAndTrim(localRepository);
+    }
+
     /** The same choice of tools and settings as for a build. */
     MavenStep toMavenStep() {
         MavenStep step = new MavenStep("");
@@ -79,6 +90,7 @@ public class MavenEnvStep extends Step implements Serializable {
         step.setJdk(jdk);
         step.setSettings(settings);
         step.setGlobalSettings(globalSettings);
+        step.setLocalRepository(localRepository);
         return step;
     }
 

@@ -10,5 +10,6 @@
     <f:entry title="Default global settings" field="globalSettings">
       <f:select/>
     </f:entry>
+    <f:optionalProperty title="Share artifacts between nodes" field="sharing"/>
   </f:section>
 </j:jelly>

@@ -151,10 +151,10 @@ public class MavenExecution extends StepExecution {
         TaskListener listener = getContext().get(TaskListener.class);
         MavenTool tool = MavenTool.prepare(step, getContext());
         EnvVars environment = tool.getEnvironment();
-        FilePath spy = files.child("spy");
-        EventSpyFiles.writeTo(spy);
         List<String> internal = new ArrayList<>(settings.writeTo(files, environment, listener));
-        internal.add("-Dmaven.ext.class.path=" + spy.getRemote());
+        internal.addAll(
+                new MavenExtension().withEvents().withSharing(getContext()).writeTo(files.child("extension")));
+        internal.addAll(localRepository(step, workspace));
         environment.put("JENKINS_MAVEN_EVENTS", files.child(EVENTS_FILE).getRemote());
 
         MavenCommand maven = new MavenCommand(step, tool.getExecutable(), internal);
@@ -166,6 +166,13 @@ public class MavenExecution extends StepExecution {
         started = System.currentTimeMillis();
         process = task.launch(environment, workspace, launcher, listener);
         getContext().saveState();
+    }
+
+    static List<String> localRepository(MavenStep step, FilePath workspace) {
+        return step.getLocalRepository() == null
+                ? List.of()
+                : List.of("-Dmaven.repo.local="
+                        + workspace.child(step.getLocalRepository()).getRemote());
     }
 
     /** For files that only this step uses. */
