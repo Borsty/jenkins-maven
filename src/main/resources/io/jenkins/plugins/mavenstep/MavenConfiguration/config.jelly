@@ -1,0 +1,14 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form" xmlns:l="/lib/layout" xmlns:st="jelly:stapler">
+  <f:section title="Maven step">
+    <f:entry title="Default Maven" field="maven">
+      <f:select/>
+    </f:entry>
+    <f:entry title="Default settings" field="settings">
+      <f:select/>
+    </f:entry>
+    <f:entry title="Default global settings" field="globalSettings">
+      <f:select/>
+    </f:entry>
+  </f:section>
+</j:jelly>

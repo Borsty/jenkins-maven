@@ -1,0 +1,54 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form" xmlns:l="/lib/layout" xmlns:st="jelly:stapler">
+  <l:layout title="Maven – ${it.run.fullDisplayName}">
+    <st:include page="sidepanel.jelly" it="${it.run}" optional="true"/>
+    <l:main-panel>
+      <link rel="stylesheet" href="${resURL}/plugin/maven-step/maven.css" type="text/css"/>
+      <l:app-bar title="Maven"/>
+      <j:forEach var="r" items="${it.reports}">
+        <section class="maven-build">
+          <h2><code>${r.command}</code></h2>
+          <dl class="maven-facts">
+            <div><dt>Result</dt><dd><l:icon src="${r.status.icon}" class="icon-sm"/>${' '}${r.status.label}</dd></div>
+            <div><dt>Duration</dt><dd>${r.duration}</dd></div>
+            <div><dt>Tests</dt><dd>${r.tests}</dd></div>
+            <j:if test="${r.project != null}">
+              <div><dt>Project</dt><dd>${r.project}</dd></div>
+              <div><dt>Tools</dt><dd>Maven ${r.mavenVersion}, Java ${r.javaVersion}</dd></div>
+            </j:if>
+          </dl>
+          <j:if test="${!r.failures.isEmpty()}">
+            <h3>${r.status.name() == 'FAILED' ? 'Why it failed' : 'Failed tests'}</h3>
+            <j:forEach var="f" items="${r.failures}">
+              <div class="maven-failure">
+                <b>${f.title}</b>
+                <pre><j:forEach var="line" items="${f.lines}">${line}<br/></j:forEach></pre>
+              </div>
+            </j:forEach>
+          </j:if>
+          <j:if test="${!r.modules.isEmpty()}">
+            <h3>Modules</h3>
+            <table class="jenkins-table">
+              <thead><tr><th>Module</th><th>Status</th><th>Duration</th><th>Tests</th></tr></thead>
+              <tbody>
+                <j:forEach var="m" items="${r.modules}">
+                  <tr>
+                    <td>${m.name}</td>
+                    <td><l:icon src="${m.status.icon}" class="icon-sm"/>${' '}${m.status.label}</td>
+                    <td class="maven-duration">
+                      ${m.duration}
+                      <j:if test="${m.millis gt 0}">
+                        <svg aria-hidden="true"><rect width="${r.percentOfSlowest(m)}%" height="100%" rx="3"/></svg>
+                      </j:if>
+                    </td>
+                    <td><j:choose><j:when test="${m.tests.total == 0}">–</j:when><j:otherwise>${m.tests}</j:otherwise></j:choose></td>
+                  </tr>
+                </j:forEach>
+              </tbody>
+            </table>
+          </j:if>
+        </section>
+      </j:forEach>
+    </l:main-panel>
+  </l:layout>
+</j:jelly>

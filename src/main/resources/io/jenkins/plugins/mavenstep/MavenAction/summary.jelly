@@ -1,0 +1,14 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form" xmlns:l="/lib/layout" xmlns:st="jelly:stapler">
+  <t:summary xmlns:t="/lib/hudson" icon="symbol-cube">
+    <a href="maven-step">Maven</a>
+    <j:forEach var="r" items="${it.reports}">
+      <div>
+        <l:icon src="${r.status.icon}" class="icon-sm"/>${' '}<code>${r.command}</code>${' '}${r.duration}, ${r.tests}
+        <j:forEach var="f" items="${r.failures}">
+          <div class="jenkins-alert jenkins-alert-danger"><b>${f.title}</b><j:forEach var="line" items="${f.lines}"><br/>${line}</j:forEach></div>
+        </j:forEach>
+      </div>
+    </j:forEach>
+  </t:summary>
+</j:jelly>

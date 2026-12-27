@@ -1,0 +1,4 @@
+<?jelly escape-by-default='true'?>
+<div>
+    Runs Maven from Pipeline without <code>sh</code> and shows why a build failed.
+</div>
